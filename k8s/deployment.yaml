@@ -2,19 +2,41 @@ apiVersion: apps/v1
 kind: Deployment
 metadata:
   name: cloudnotes
-  labels: { app: cloudnotes }
+  labels:
+    app: cloudnotes
 spec:
-  replicas: 1
+  replicas: 2                     # two pods: self-healing + rolling updates
   selector:
-    matchLabels: { app: cloudnotes }
+    matchLabels:
+      app: cloudnotes             # the Deployment owns pods with this label
   template:
     metadata:
-      labels: { app: cloudnotes }
+      labels:
+        app: cloudnotes           # the Service selector matches this label
     spec:
       containers:
         - name: cloudnotes
-          image: REPLACE_ME/cloudnotes:latest   # CI rewrites this line to the freshly pushed image
+          image: aaryanpanda/cloudnotes:latest
+          imagePullPolicy: IfNotPresent   # use the locally built image on a local cluster
           ports:
-            - containerPort: 3000
-          livenessProbe:  { httpGet: { path: /health, port: 3000 }, periodSeconds: 10 }
-          readinessProbe: { httpGet: { path: /ready,  port: 3000 }, periodSeconds: 5 }
+            - name: http
+              containerPort: 3000         # server.js listens on 3000
+          resources:
+            requests:
+              cpu: "100m"
+              memory: "128Mi"
+            limits:
+              cpu: "500m"
+              memory: "256Mi"
+          readinessProbe:                 # /health needs no database, so pods become Ready
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
+          livenessProbe:
+            httpGet:
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15

@@ -1,0 +1,15 @@
+apiVersion: v1
+kind: Service
+metadata:
+  name: cloudnotes
+  labels:
+    app: cloudnotes
+spec:
+  type: ClusterIP                # reached locally with kubectl port-forward
+  selector:
+    app: cloudnotes              # matches the pod labels in deployment.yaml
+  ports:
+    - name: http
+      port: 80                   # Service port (port-forward 8080:80)
+      targetPort: http           # the container's named port (3000)
+      protocol: TCP
