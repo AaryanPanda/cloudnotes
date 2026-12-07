@@ -1,0 +1,9 @@
+# E05 Local load test, captured 2026-12-07T10:14:44Z: 3000 requests, concurrency 30, via NodePort to 3 replicas
+$ node production-readiness/scripts/probe.js http://localhost:30080/ load 3000 30
+started_utc=2026-12-07T10:14:48.106Z
+requests=3000 ok_200=3000 failures=0
+status_counts={"200":3000}
+latency_ms p50=17.6 p95=100.5 p99=182.9 max=306.3
+
+$ kubectl top pods -n cloudnotes
+error: Metrics API not available

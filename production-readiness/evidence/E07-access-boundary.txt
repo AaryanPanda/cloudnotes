@@ -1,0 +1,17 @@
+# E07 Access boundary and runtime identity probes, captured 2026-12-07T10:14:44Z
+$ curl -s -o /dev/null -w '%{http_code}' http://localhost:30080/ (no credentials)
+HTTP 200
+$ curl -s -o /dev/null -w '%{http_code}' -X DELETE http://localhost:30080/notes/1 (no credentials)
+HTTP 200
+
+$ kubectl get networkpolicy -A
+No resources found
+
+$ kubectl -n cloudnotes exec pod/cloudnotes-574ff6ddc9-gmbdx -- id
+uid=0(root) gid=0(root) groups=0(root),1(bin),2(daemon),3(sys),4(adm),6(disk),10(wheel),11(floppy),20(dialout),26(tape),27(video)
+
+$ kubectl -n cloudnotes get deploy cloudnotes -o jsonpath='{.spec.template.spec.securityContext}{.spec.template.spec.containers[0].securityContext}'
+{} (empty = no securityContext set)
+
+$ kubectl -n cloudnotes get sa default -o jsonpath='{.automountServiceAccountToken}'
+ (empty = token auto-mounted by default)
