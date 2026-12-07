@@ -5,24 +5,22 @@ metadata:
   labels:
     app: cloudnotes
 spec:
-  replicas: 2                     # more than 1 → self-healing + rolling updates
+  replicas: 2                     # two pods: self-healing + rolling updates
   selector:
     matchLabels:
-      app: cloudnotes             # Deployment manages pods with this label
+      app: cloudnotes             # the Deployment owns pods with this label
   template:
     metadata:
       labels:
-        app: cloudnotes           # <-- the Service selector must match THIS
+        app: cloudnotes           # the Service selector matches this label
     spec:
       containers:
         - name: cloudnotes
-          # ===> SET THIS to the image you published in Module 3 <===
-          # Docker Hub form:  aaryanpanda/cloudnotes:latest
-          # GHCR form:        ghcr.io/aaryanpanda/cloudnotes:latest
           image: aaryanpanda/cloudnotes:latest
-          imagePullPolicy: IfNotPresent
+          imagePullPolicy: IfNotPresent   # use the locally built image on a local cluster
           ports:
-            - containerPort: 8080  # ===> SET to the port your app listens on inside the container
+            - name: http
+              containerPort: 3000         # server.js listens on 3000
           resources:
             requests:
               cpu: "100m"
@@ -30,18 +28,15 @@ spec:
             limits:
               cpu: "500m"
               memory: "256Mi"
-          # Optional but professional: proves the app actually serves before
-          # Kubernetes marks the pod Ready / keeps it alive.
-          # If your app has no "/" 200 response, change the path or delete these two blocks.
-          readinessProbe:
+          readinessProbe:                 # /health needs no database, so pods become Ready
             httpGet:
-              path: /
-              port: 8080
-            initialDelaySeconds: 5
-            periodSeconds: 10
+              path: /health
+              port: http
+            initialDelaySeconds: 3
+            periodSeconds: 5
           livenessProbe:
             httpGet:
-              path: /
-              port: 8080
-            initialDelaySeconds: 15
-            periodSeconds: 20
+              path: /health
+              port: http
+            initialDelaySeconds: 10
+            periodSeconds: 15
