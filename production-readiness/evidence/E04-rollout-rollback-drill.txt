@@ -1,0 +1,40 @@
+# E04 Bad-release rollout + rollback drill (reviewed revision 0b7f42b, Docker Desktop Kubernetes v1.36.1)
+# Steady traffic for 60 s while a non-existent image tag is rolled out, then rolled back.
+
+$ kubectl -n cloudnotes set image deployment/cloudnotes cloudnotes=aaryanpanda/cloudnotes:does-not-exist
+2026-12-07T10:13:14Z
+deployment.apps/cloudnotes image updated
+
+$ kubectl -n cloudnotes get pods   (bad release in progress)
+NAME                          READY   STATUS             RESTARTS   AGE
+cloudnotes-574ff6ddc9-gmbdx   1/1     Running            0          26m
+cloudnotes-574ff6ddc9-s8m2k   1/1     Running            0          66s
+cloudnotes-574ff6ddc9-xs7bh   1/1     Running            0          26m
+cloudnotes-78575b4855-gm5cw   0/1     ImagePullBackOff   0          25s
+
+$ kubectl -n cloudnotes rollout status deployment/cloudnotes --timeout=5s
+Waiting for deployment "cloudnotes" rollout to finish: 1 out of 3 new replicas have been updated...
+error: timed out waiting for the condition
+
+$ kubectl -n cloudnotes rollout undo deployment/cloudnotes
+2026-12-07T10:13:45Z
+Warning: resource deployments/cloudnotes was previously managed with 'kubectl apply'. Rolling back will not update the kubectl.kubernetes.io/last-applied-configuration annotation, which may cause unexpected behavior on future 'kubectl apply' operations. Consider using 'kubectl apply' with your previous configuration file instead.
+deployment.apps/cloudnotes rolled back
+
+$ kubectl -n cloudnotes rollout status deployment/cloudnotes
+deployment "cloudnotes" successfully rolled out
+
+$ kubectl -n cloudnotes get deploy cloudnotes -o jsonpath='{.spec.template.spec.containers[0].image}'
+aaryanpanda/cloudnotes:latest
+
+$ node scripts/probe.js http://localhost:30080/ steady 60 100
+started_utc=2026-12-07T10:13:11.155Z
+requests=536 ok_200=536 failures=0
+status_counts={"200":536}
+latency_ms p50=3.2 p95=11.4 p99=27.2 max=131.3
+
+$ kubectl -n cloudnotes get pods   (after rollback)
+NAME                          READY   STATUS    RESTARTS   AGE
+cloudnotes-574ff6ddc9-gmbdx   1/1     Running   0          27m
+cloudnotes-574ff6ddc9-s8m2k   1/1     Running   0          103s
+cloudnotes-574ff6ddc9-xs7bh   1/1     Running   0          27m

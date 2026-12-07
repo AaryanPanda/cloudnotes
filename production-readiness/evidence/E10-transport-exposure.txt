@@ -1,0 +1,11 @@
+# E10 Transport exposure, captured 2026-12-07T10:14:44Z
+$ kubectl -n cloudnotes get svc cloudnotes
+NAME         TYPE       CLUSTER-IP     EXTERNAL-IP   PORT(S)        AGE
+cloudnotes   NodePort   10.99.37.198   <none>        80:30080/TCP   28m
+
+$ curl -sk https://localhost:30080/
+HTTP 000
+TLS handshake failed (exit 35): service speaks plain HTTP only
+
+$ kubectl get ingress -A
+No resources found

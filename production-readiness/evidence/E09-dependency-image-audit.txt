@@ -1,0 +1,10 @@
+# E09 Dependency and image audit, captured 2026-12-07T10:14:44Z
+$ cat package.json (dependencies)
+dependencies: {} devDependencies: {}
+
+$ docker image inspect aaryanpanda/cloudnotes:latest --format '{{.Id}} created={{.Created}} user=...'
+sha256:5f3da52b077e9b513ede556ea2876ec4802a8e9439871142fda6db63252de50e created=2026-12-07T09:11:23.534856623Z user="<no value>" base=PATH=/usr/local/sbin:/usr/local/bin:/usr/sbin:/usr/bin:/sbin:/bin
+(user empty = container runs as root)
+
+$ docker scout quickview aaryanpanda/cloudnotes:latest
+Result: not run - docker scout requires a Docker ID login on this machine (no image CVE scan available).

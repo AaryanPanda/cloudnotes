@@ -1,0 +1,9 @@
+# E06 Application logs and dependency readiness, captured 2026-12-07T10:14:44Z
+$ kubectl -n cloudnotes logs pod/cloudnotes-574ff6ddc9-gmbdx --tail=20
+CloudNotes listening on 3000
+
+$ kubectl -n cloudnotes logs pod/cloudnotes-574ff6ddc9-s8m2k --tail=20
+CloudNotes listening on 3000
+
+$ curl -s -o /dev/null -w '%{http_code}' http://localhost:30080/ready   # readiness endpoint that checks the DB dependency
+db unreachable HTTP 503
